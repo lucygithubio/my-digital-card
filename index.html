@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>個人數位名片</title>
+    <style>
+      :root{
+        --card-bg: rgba(255,255,255,0.72);
+        --card-border: rgba(17,24,39,0.10);
+        --text: #0f172a;
+        --muted: rgba(15,23,42,0.68);
+        --shadow: 0 18px 60px rgba(17,24,39,0.10);
+        --shadow-strong: 0 22px 80px rgba(255, 105, 180, 0.20);
+        --radius-xl: 24px;
+
+        --bg-a: #fff1f7;
+        --bg-b: #ffd6ea;
+        --bg-c: #ffe7f3;
+        --bg-d: #fbe5ff;
+
+        /* Avatar 外框/光暈：預設粉色（點擊背景時會切換成藍色） */
+        --avatar-accent-1: rgba(244,114,182,0.35);
+        --avatar-accent-2: rgba(168,85,247,0.25);
+        --avatar-accent-3: rgba(236,72,153,0.25);
+        --avatar-linear-1: rgba(255,105,180,0.22);
+        --avatar-linear-2: rgba(168,85,247,0.12);
+        --avatar-shadow: rgba(244,114,182,0.22);
+      }
+
+      *{ box-sizing: border-box; }
+
+      body{
+        margin: 0;
+        min-height: 100vh;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        color: var(--text);
+        background: radial-gradient(1200px circle at 20% 10%, var(--bg-a), transparent 55%),
+                    radial-gradient(900px circle at 85% 25%, var(--bg-b), transparent 52%),
+                    radial-gradient(1100px circle at 45% 85%, var(--bg-c), transparent 55%),
+                    radial-gradient(700px circle at 10% 80%, var(--bg-d), transparent 50%),
+                    linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.65));
+        cursor: default;
+        transition: background 550ms ease;
+        overflow-x: hidden;
+      }
+
+      .wrap{
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 28px 18px;
+      }
+
+      .card{
+        width: min(560px, 100%);
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--card-border);
+        background: var(--card-bg);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        padding: 34px 28px 24px;
+        text-align: center;
+        position: relative;
+        transition: box-shadow 300ms ease, transform 300ms ease;
+      }
+
+      .avatar{
+        width: 140px;
+        height: 140px;
+        border-radius: 999px;
+        margin: 0 auto 18px;
+        border: 1px solid rgba(15,23,42,0.12);
+        background:
+          radial-gradient(circle at 30% 25%, rgba(255,255,255,0.95), rgba(255,255,255,0.55) 45%, rgba(255,255,255,0.25) 100%),
+          linear-gradient(135deg, var(--avatar-linear-1), var(--avatar-linear-2));
+        box-shadow: 0 10px 30px var(--avatar-shadow);
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .avatar::after{
+        content: "";
+        position: absolute;
+        inset: -40px;
+        background: conic-gradient(from 180deg, var(--avatar-accent-1), var(--avatar-accent-2), var(--avatar-accent-3));
+        filter: blur(22px);
+        opacity: 0.6;
+      }
+
+      .avatar-inner{
+        position: relative;
+        z-index: 1;
+        width: calc(100% - 22px);
+        height: calc(100% - 22px);
+        border-radius: 999px;
+        background: rgba(255,255,255,0.45);
+        border: 1px dashed rgba(15,23,42,0.14);
+        display: grid;
+        place-items: center;
+      }
+
+      .avatar-img{
+        width: 100%;
+        height: 100%;
+        border-radius: 999px;
+        object-fit: cover; /* 保持比例，裁切後填滿圓形 */
+        display: block;
+      }
+
+      h1{
+        font-size: 28px;
+        line-height: 1.25;
+        margin: 0;
+        letter-spacing: -0.02em;
+        font-weight: 760;
+      }
+
+      .subtitle{
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      .highlight{
+        color: rgba(236,72,153,0.95);
+        font-weight: 700;
+      }
+
+      .btns{
+        margin-top: 22px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .btn{
+        border: 1px solid rgba(15,23,42,0.10);
+        border-radius: 999px;
+        padding: 10px 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-decoration: none;
+        color: rgba(15,23,42,0.78);
+        background: rgba(255,255,255,0.55);
+        box-shadow: 0 8px 26px rgba(17,24,39,0.06);
+        transition: transform 180ms ease, background 180ms ease, box-shadow 180ms ease;
+        user-select: none;
+      }
+
+      .btn:hover{
+        transform: translateY(-2px);
+        background: rgba(255,255,255,0.75);
+        box-shadow: 0 16px 40px rgba(236,72,153,0.14);
+      }
+
+      .btn:active{
+        transform: translateY(-1px);
+      }
+
+      .btn svg{
+        width: 18px;
+        height: 18px;
+        opacity: 0.9;
+      }
+
+      .hint{
+        margin-top: 18px;
+        font-size: 12.5px;
+        color: rgba(15,23,42,0.55);
+      }
+
+      .corner-widget{
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 20;
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        pointer-events: auto;
+      }
+
+      #heartCanvas{
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 15; /* 介於卡片與右下角之間 */
+      }
+
+      .moving-cartoon{
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 14;
+
+        width: min(140px, 18vw);
+        height: min(140px, 18vw);
+        border-radius: 999px;
+        background: rgba(255,255,255,0.96); /* 白色圓形框 */
+        border: 1px solid rgba(15,23,42,0.14);
+        padding: 8px;
+        box-shadow: 0 20px 60px rgba(17,24,39,0.14);
+
+        display: grid;
+        place-items: center;
+
+        transform: translate3d(0,0,0);
+        pointer-events: auto;
+        user-select: none;
+      }
+
+      .corner-cartoon{
+        width: 100%;
+        height: 100%;
+        border-radius: 999px; /* 裁切成圓形 */
+        object-fit: cover; /* 圖片比例適中 */
+        display: block;
+        -webkit-user-drag: none;
+      }
+
+      .hello-bubble{
+        border: 1px solid rgba(15,23,42,0.18);
+        background: rgba(255,255,255,0.92);
+        color: rgba(15,23,42,0.78);
+        border-radius: 14px;
+        padding: 10px 14px;
+        font-size: 14px;
+        line-height: 1;
+        box-shadow: 0 16px 40px rgba(17,24,39,0.10);
+        cursor: pointer;
+        transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+        user-select: none;
+      }
+
+      .hello-bubble:focus{
+        outline: 3px solid rgba(59,130,246,0.28);
+        outline-offset: 2px;
+      }
+
+      .hello-bubble.active{
+        background: rgba(59,130,246,0.95);
+        border-color: rgba(59,130,246,0.95);
+        color: #fff;
+      }
+
+      .surprise-layer{
+        pointer-events: none;
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+      }
+
+      .toast{
+        position: absolute;
+        left: 50%;
+        top: 18px;
+        transform: translateX(-50%);
+        background: rgba(255,255,255,0.78);
+        border: 1px solid rgba(15,23,42,0.10);
+        color: rgba(15,23,42,0.78);
+        padding: 8px 12px;
+        border-radius: 999px;
+        box-shadow: 0 14px 40px rgba(17,24,39,0.12);
+        opacity: 0;
+        transition: opacity 220ms ease, transform 220ms ease;
+        transform-origin: center;
+      }
+
+      .toast.show{
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      .confetti{
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 0;
+      }
+
+      .piece{
+        position: absolute;
+        top: 0;
+        width: 10px;
+        height: 14px;
+        border-radius: 4px;
+        opacity: 0.95;
+        transform: translate3d(0,0,0) rotate(0deg);
+        animation: pop 820ms ease-out forwards;
+      }
+
+      @keyframes pop{
+        0%{ transform: translate3d(0, 0, 0) rotate(0deg); opacity: 0; }
+        15%{ opacity: 1; }
+        100%{
+          transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot));
+          opacity: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce){
+        body{ transition: none; }
+        .card{ transition: none; }
+        .btn, .btn:hover{ transition: none; }
+        .piece{ animation: none; display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <main class="card" aria-label="個人數位名片">
+        <div class="surprise-layer" aria-hidden="true">
+          <div class="toast" id="toast">驚喜！切換完成</div>
+          <div class="confetti" id="confetti"></div>
+        </div>
+
+        <div class="avatar" title="你的大頭照">
+          <div class="avatar-inner">
+            <img
+              class="avatar-img"
+              src="https://scontent-tpe1-1.xx.fbcdn.net/v/t39.30808-6/649887352_920429054061111_1413138653605134545_n.jpg?stp=dst-jpg_s960x960_tt6&_nc_cat=106&ccb=1-7&_nc_sid=2a1932&_nc_ohc=EmIe8ca8XRsQ7kNvwFeCf6x&_nc_oc=AdqgyiMeyKkIPKIu-kqS-B-78Qv0b3njG9jTRefEAeG7XnUdK5U076j2cF8I26a64u3SgKtEShTXuu6K0A7wJfcS&_nc_zt=23&_nc_ht=scontent-tpe1-1.xx&_nc_gid=t_hZFI9q7TwULYs0gF_NqQ&_nc_ss=8&oh=00_Afzi0CcipkU8swarzab1Misi5Ts-w8bBZl6VmcocyGJMVA&oe=69C20A81"
+              alt="大頭照"
+              loading="eager"
+              referrerpolicy="no-referrer"
+            />
+          </div>
+        </div>
+
+        <h1>劉佳玲</h1>
+        <div class="subtitle">
+          我是熱愛<span class="highlight">騎腳踏車</span>的<span class="highlight">國立聯合大學文創系</span>學生
+        </div>
+
+        <section class="btns" aria-label="社群連結">
+          <a class="btn" href="https://www.facebook.com/profile.php?id=100082820757758" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Z" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M8.5 12.2 11 14.7 15.7 9.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Instagram
+          </a>
+          <a class="btn" href="https://www.facebook.com/profile.php?id=100082820757758" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M8.5 15.5c1.2-1.4 2.6-2.1 4.1-2.1 1.6 0 3 .7 4.1 2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M9.3 10.2h.01M14.7 10.2h.01" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            FB
+          </a>
+          <a class="btn" href="https://www.facebook.com/profile.php?id=100082820757758" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M8 21h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M12 17v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M18 7a6 6 0 1 1-12 0c0-2.2 1.8-4 4-4h4c2.2 0 4 1.8 4 4Z" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M9.5 8.2 11.2 10l3.3-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Email
+          </a>
+        </section>
+
+        <div class="hint">點擊背景，隨機在粉嫩色系與淺藍色系切換驚喜</div>
+      </main>
+    </div>
+
+    <div class="corner-widget" aria-label="右下角互動區">
+      <button class="hello-bubble" id="helloBubble" type="button" aria-pressed="false">
+        hello
+      </button>
+    </div>
+
+    <div class="moving-cartoon" id="movingCartoon" aria-hidden="true">
+      <img
+        class="corner-cartoon"
+        alt="個人卡通圖"
+        loading="eager"
+        referrerpolicy="no-referrer"
+        src="https://scontent.ftpe8-2.fna.fbcdn.net/v/t39.30808-6/652872850_928414603262556_1964239560012731634_n.jpg?stp=dst-jpg_s565x565_tt6&_nc_cat=103&ccb=1-7&_nc_sid=13d280&_nc_ohc=VppONnCsot8Q7kNvwGDVCsz&_nc_oc=AdqukuV7jQI4s61KCtBLt2m-UyCfb7xIyNIFjWNEclu6kOngsWDm3yKA9L5sEo8MN21qoyN1C3xEIzPMJBM0ckh_&_nc_zt=23&_nc_ht=scontent.ftpe8-2.fna&_nc_gid=Qd3BYRbEMjLd4p7G-IV5Hw&_nc_ss=8&oh=00_AfxaUg5kPsngaYirl1ZtyB-QJ3NspxNRkh8JVJwWAz2pdQ&oe=69C203EC"
+      />
+    </div>
+
+    <canvas id="heartCanvas" aria-hidden="true"></canvas>
+
+    <script>
+      const pinkPalettes = [
+        { a: "#fff1f7", b: "#ffd6ea", c: "#ffe7f3", d: "#fbe5ff" },
+        { a: "#ffe8f2", b: "#ffc7dc", c: "#ffe0f1", d: "#fde4ff" },
+        { a: "#fff2fb", b: "#ffd1e8", c: "#ffe7f8", d: "#f7e6ff" },
+        { a: "#ffe9f7", b: "#ffc2e3", c: "#ffe6f2", d: "#f9e3ff" },
+        { a: "#fff0f9", b: "#ffd2ec", c: "#ffe9f6", d: "#f6e8ff" },
+      ];
+
+      const bluePalettes = [
+        { a: "#e0f2fe", b: "#bae6fd", c: "#dbeafe", d: "#c7d2fe" },
+        { a: "#dbeafe", b: "#bfdbfe", c: "#e0f2fe", d: "#bae6fd" },
+        { a: "#eff6ff", b: "#dbeafe", c: "#bfdbfe", d: "#d0f0ff" },
+        { a: "#e6f7ff", b: "#c7efff", c: "#dbeafe", d: "#bae6fd" },
+        { a: "#f0f9ff", b: "#bae6fd", c: "#93c5fd", d: "#dbeafe" },
+      ];
+
+      const toastEl = document.getElementById("toast");
+      const confettiEl = document.getElementById("confetti");
+      const helloBubbleEl = document.getElementById("helloBubble");
+      const movingCartoonEl = document.getElementById("movingCartoon");
+      const heartCanvas = document.getElementById("heartCanvas");
+      const heartCtx = heartCanvas.getContext("2d", { alpha: true });
+      let toastTimer = null;
+
+      let dpr = Math.max(1, window.devicePixelRatio || 1);
+
+      function setAvatarTheme(theme){
+        const r = document.documentElement;
+        if (theme === "blue"){
+          r.style.setProperty("--avatar-accent-1", "rgba(147,197,253,0.35)");
+          r.style.setProperty("--avatar-accent-2", "rgba(96,165,250,0.25)");
+          r.style.setProperty("--avatar-accent-3", "rgba(59,130,246,0.25)");
+          r.style.setProperty("--avatar-linear-1", "rgba(59,130,246,0.22)");
+          r.style.setProperty("--avatar-linear-2", "rgba(165,180,252,0.12)");
+          r.style.setProperty("--avatar-shadow", "rgba(59,130,246,0.18)");
+        }else{
+          r.style.setProperty("--avatar-accent-1", "rgba(244,114,182,0.35)");
+          r.style.setProperty("--avatar-accent-2", "rgba(168,85,247,0.25)");
+          r.style.setProperty("--avatar-accent-3", "rgba(236,72,153,0.25)");
+          r.style.setProperty("--avatar-linear-1", "rgba(255,105,180,0.22)");
+          r.style.setProperty("--avatar-linear-2", "rgba(168,85,247,0.12)");
+          r.style.setProperty("--avatar-shadow", "rgba(244,114,182,0.22)");
+        }
+      }
+
+      function resizeHeartCanvas(){
+        dpr = Math.max(1, window.devicePixelRatio || 1);
+        heartCanvas.width = Math.floor(window.innerWidth * dpr);
+        heartCanvas.height = Math.floor(window.innerHeight * dpr);
+      }
+
+      window.addEventListener("resize", resizeHeartCanvas);
+      resizeHeartCanvas();
+
+      // 移動右下角卡通：在視窗內持續漂移，碰到邊界反彈
+      let cartoonSize = 0;
+      let cartX = 0;
+      let cartY = 0;
+      let cartVx = 120; // px / s
+      let cartVy = 90;  // px / s
+
+      function initMovingCartoon(){
+        if (!movingCartoonEl) return;
+        const rect = movingCartoonEl.getBoundingClientRect();
+        cartoonSize = Math.max(60, rect.width);
+
+        const margin = 14;
+        cartX = (window.innerWidth - rect.width - margin);
+        cartY = (window.innerHeight - rect.height - margin);
+
+        // 隨機方向
+        cartVx = (Math.random() < 0.5 ? -1 : 1) * (90 + Math.random() * 90);
+        cartVy = (Math.random() < 0.5 ? -1 : 1) * (70 + Math.random() * 80);
+
+        movingCartoonEl.style.transform = `translate3d(${cartX}px, ${cartY}px, 0)`;
+      }
+
+      initMovingCartoon();
+      window.addEventListener("resize", initMovingCartoon);
+
+      let lastMove = performance.now();
+      function animateMove(now){
+        const dt = Math.min(0.033, (now - lastMove) / 1000);
+        lastMove = now;
+
+        if (movingCartoonEl){
+          const margin = 14;
+          const rect = movingCartoonEl.getBoundingClientRect();
+          const maxX = window.innerWidth - rect.width - margin;
+          const maxY = window.innerHeight - rect.height - margin;
+
+          cartX += cartVx * dt;
+          cartY += cartVy * dt;
+
+          if (cartX <= margin){
+            cartX = margin;
+            cartVx = Math.abs(cartVx);
+          } else if (cartX >= maxX){
+            cartX = maxX;
+            cartVx = -Math.abs(cartVx);
+          }
+
+          if (cartY <= margin){
+            cartY = margin;
+            cartVy = Math.abs(cartVy);
+          } else if (cartY >= maxY){
+            cartY = maxY;
+            cartVy = -Math.abs(cartVy);
+          }
+
+          movingCartoonEl.style.transform = `translate3d(${cartX}px, ${cartY}px, 0)`;
+        }
+
+        requestAnimationFrame(animateMove);
+      }
+      requestAnimationFrame(animateMove);
+
+      function setPalette(p) {
+        const r = document.documentElement;
+        r.style.setProperty("--bg-a", p.a);
+        r.style.setProperty("--bg-b", p.b);
+        r.style.setProperty("--bg-c", p.c);
+        r.style.setProperty("--bg-d", p.d);
+      }
+
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function spawnConfetti() {
+        const count = 26;
+        confettiEl.innerHTML = "";
+
+        for (let i = 0; i < count; i++) {
+          const piece = document.createElement("div");
+          piece.className = "piece";
+
+          const x = randomInt(10, 90);
+          const dx = randomInt(-120, 120);
+          const dy = randomInt(80, 220);
+          const rot = randomInt(-260, 260);
+
+          const colorCandidates = [
+            "#60a5fa", // blue
+            "#3b82f6", // bright blue
+            "#93c5fd", // light blue
+            "#a5b4fc", // indigo-ish
+            "#7dd3fc", // sky
+            "#dbeafe"  // extra light
+          ];
+          const color = colorCandidates[randomInt(0, colorCandidates.length - 1)];
+
+          piece.style.left = x + "%";
+          piece.style.background = color;
+          piece.style.setProperty("--dx", dx + "px");
+          piece.style.setProperty("--dy", dy + "px");
+          piece.style.setProperty("--rot", rot + "deg");
+
+          const delay = randomInt(0, 80);
+          piece.style.animationDelay = delay + "ms";
+
+          confettiEl.appendChild(piece);
+        }
+
+        window.setTimeout(() => {
+          confettiEl.innerHTML = "";
+        }, 900);
+      }
+
+      function showToast() {
+        if (toastTimer) window.clearTimeout(toastTimer);
+        toastEl.classList.add("show");
+        toastTimer = window.setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 1100);
+      }
+
+      function handleBackgroundClick(e) {
+        const isInteractive = e.target.closest("a, button, [role='button'], input, textarea, select");
+        if (isInteractive) return;
+        const isInsideCard = e.target.closest(".card");
+        if (isInsideCard) return;
+        const isInsideCornerWidget = e.target.closest(".corner-widget");
+        if (isInsideCornerWidget) return;
+        const isInsideMovingCartoon = e.target.closest(".moving-cartoon");
+        if (isInsideMovingCartoon) return;
+
+        const nextTheme = Math.random() < 0.5 ? "pink" : "blue";
+        const next = nextTheme === "pink"
+          ? pinkPalettes[randomInt(0, pinkPalettes.length - 1)]
+          : bluePalettes[randomInt(0, bluePalettes.length - 1)];
+
+        setPalette(next);
+        setAvatarTheme(nextTheme);
+        spawnHeartFireworks(e.clientX, e.clientY, nextTheme);
+        toastEl.textContent = nextTheme === "pink"
+          ? "驚喜！粉嫩色系切換完成"
+          : "驚喜！淺藍色系切換完成";
+        showToast();
+
+        const card = document.querySelector(".card");
+        card.style.boxShadow = "var(--shadow-strong)";
+        window.setTimeout(() => {
+          card.style.boxShadow = "";
+        }, 260);
+      }
+
+      document.body.addEventListener("click", handleBackgroundClick, { passive: true });
+
+      helloBubbleEl.addEventListener("click", () => {
+        const nextActive = !helloBubbleEl.classList.contains("active");
+        helloBubbleEl.classList.toggle("active", nextActive);
+        helloBubbleEl.setAttribute("aria-pressed", String(nextActive));
+      });
+
+      function drawHeart(ctx, x, y, size, rotation){
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.scale(size, size);
+        ctx.beginPath();
+        // normalized heart
+        ctx.moveTo(0, 0.28);
+        ctx.bezierCurveTo(0, 0.1, -0.35, 0.05, -0.35, -0.18);
+        ctx.bezierCurveTo(-0.35, -0.52, 0.0, -0.58, 0.0, -0.34);
+        ctx.bezierCurveTo(0.0, -0.58, 0.35, -0.52, 0.35, -0.18);
+        ctx.bezierCurveTo(0.35, 0.05, 0, 0.1, 0, 0.28);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      const heartParticles = [];
+
+      let heartRafStarted = false;
+      function startHeartRaf(){
+        if (heartRafStarted) return;
+        heartRafStarted = true;
+
+        let last = performance.now();
+        function frame(now){
+          const dt = Math.min(0.033, (now - last) / 1000);
+          last = now;
+
+          // 清畫面
+          heartCtx.setTransform(1, 0, 0, 1, 0, 0);
+          heartCtx.clearRect(0, 0, heartCanvas.width, heartCanvas.height);
+          heartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          // 更新與繪製
+          for (let i = heartParticles.length - 1; i >= 0; i--){
+            const p = heartParticles[i];
+            p.life -= dt;
+            if (p.life <= 0){
+              heartParticles.splice(i, 1);
+              continue;
+            }
+
+            p.vy += p.gravity * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rot += p.rotSpeed * dt;
+
+            const t = Math.max(0, p.life / p.maxLife);
+            heartCtx.globalAlpha = Math.min(1, t + 0.15);
+            heartCtx.fillStyle = p.color;
+
+            drawHeart(heartCtx, p.x, p.y, p.size * (0.85 + (1 - t) * 0.35), p.rot);
+          }
+
+          heartCtx.globalAlpha = 1;
+
+          if (heartParticles.length > 0){
+            requestAnimationFrame(frame);
+          }else{
+            heartRafStarted = false;
+          }
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      function spawnHeartFireworks(x, y, theme){
+        const colorsPink = ["#fb7185", "#ec4899", "#f472b6", "#f9a8d4"];
+        const colorsBlue = ["#60a5fa", "#3b82f6", "#93c5fd", "#a5b4fc"];
+        const colors = theme === "pink" ? colorsPink : colorsBlue;
+
+        const count = 20;
+        for (let i = 0; i < count; i++){
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const speed = 60 + Math.random() * 120;
+
+          heartParticles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (50 + Math.random() * 60),
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 10,
+            size: 10 + Math.random() * 8, // px scale for the heart
+            color: colors[Math.floor(Math.random() * colors.length)],
+            gravity: 520 + Math.random() * 420,
+            life: 0.7 + Math.random() * 0.35,
+            maxLife: 1.05
+          });
+        }
+
+        startHeartRaf();
+      }
+
+    </script>
+  </body>
+</html>
+
